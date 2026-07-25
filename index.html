@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>무대조명 견적서</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="app-header">
+    <div class="header-inner">
+        <div class="header-brand">
+            <h1>&#127914; BIGLIGHT 견적서</h1>
+            <span>STAGE LIGHTING QUOTATION</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-ghost" onclick="clearAll()">초기화</button>
+            <button class="btn btn-primary" style="background:white;color:var(--primary);" onclick="showPreview()">&#128196; 미리보기 / PDF</button>
+        </div>
+    </div>
+</header>
+
+<!-- ===== Main Layout ===== -->
+<div class="app-layout">
+
+    <!-- Left: Form Sections -->
+    <main class="form-main">
+
+        <!-- 1. Basic Info -->
+        <section class="card" id="sec-basic">
+            <h2 class="section-title">&#128196; 기본 정보 <span class="badge">BASIC</span></h2>
+            <div class="form-grid">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>행사명 / 프로젝트명</label>
+                    <input type="text" id="f-eventName" placeholder="예: OO 뮤지컬 공연, OO 페스티벌"
+                           oninput="updateProjectInfo('eventName', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>고객명 / 거래처명</label>
+                    <input type="text" id="f-clientName" placeholder="예: (주)OO기획"
+                           oninput="updateProjectInfo('clientName', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>담당자명</label>
+                    <input type="text" id="f-managerName" placeholder="담당자 이름"
+                           oninput="updateProjectInfo('managerName', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>견적일자</label>
+                    <input type="date" id="f-quoteDate"
+                           oninput="updateProjectInfo('quoteDate', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>행사(작업)일자</label>
+                    <input type="date" id="f-eventDate"
+                           oninput="updateProjectInfo('eventDate', this.value)">
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Personnel -->
+        <section class="card" id="sec-personnel">
+            <h2 class="section-title">&#128100; 인력 (인건비) <span class="badge">PERSONNEL</span></h2>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:70px">등급</th>
+                            <th class="num" style="width:110px">인원수 <small>(명)</small></th>
+                            <th class="num" style="width:150px">단가 <small>(원/인·일)</small></th>
+                            <th class="num" style="width:110px">작업일수 <small>(일)</small></th>
+                            <th class="num">금액 <small>(원)</small></th>
+                        </tr>
+                    </thead>
+                    <tbody id="personnel-tbody"></tbody>
+                    <tfoot>
+                        <tr class="subtotal-row">
+                            <td colspan="4" class="text-right" style="padding-right:12px">인력 소계</td>
+                            <td id="personnel-subtotal" class="text-right">0원</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. Equipment -->
+        <section class="card" id="sec-equipment">
+            <h2 class="section-title">&#128268; 장비 <span class="badge">EQUIPMENT</span></h2>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width:120px">품목명</th>
+                            <th class="num" style="width:100px">수량 <small>(대)</small></th>
+                            <th class="num" style="width:150px">단가 <small>(원/대·일)</small></th>
+                            <th class="num" style="width:110px">사용일수 <small>(일)</small></th>
+                            <th class="num">금액 <small>(원)</small></th>
+                            <th style="width:36px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="equipment-tbody"></tbody>
+                    <tfoot>
+                        <tr class="add-row">
+                            <td colspan="6">
+                                <button class="btn btn-add" onclick="addEquipment()">+ 기타장비 추가</button>
+                            </td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td colspan="5" class="text-right" style="padding-right:12px">장비 소계</td>
+                            <td id="equipment-subtotal" class="text-right">0원</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. Extra Fees & Discounts -->
+        <section class="card" id="sec-extra">
+            <h2 class="section-title">&#128179; 부가사용료 &amp; 할인금액 <span class="badge">EXTRA</span></h2>
+
+            <h3 class="subsection-title">부가사용료</h3>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width:130px">항목명</th>
+                            <th style="min-width:160px">설명 <small>(선택)</small></th>
+                            <th class="num" style="width:160px">금액 <small>(원)</small></th>
+                            <th style="width:36px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="extra-tbody"></tbody>
+                    <tfoot>
+                        <tr class="add-row">
+                            <td colspan="4">
+                                <button class="btn btn-add" onclick="addExtraFee()">+ 항목 추가</button>
+                            </td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td colspan="3" class="text-right" style="padding-right:12px">부가사용료 소계</td>
+                            <td id="extra-subtotal" class="text-right">0원</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <h3 class="subsection-title discount-title">할인금액</h3>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width:130px">항목명</th>
+                            <th style="min-width:160px">설명 <small>(선택)</small></th>
+                            <th class="num" style="width:160px">할인금액 <small>(원)</small></th>
+                            <th style="width:36px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="discount-tbody"></tbody>
+                    <tfoot>
+                        <tr class="add-row">
+                            <td colspan="4">
+                                <button class="btn btn-add discount-add" onclick="addDiscount()">+ 할인 추가</button>
+                            </td>
+                        </tr>
+                        <tr class="subtotal-row discount-subtotal-row">
+                            <td colspan="3" class="text-right" style="padding-right:12px">할인금액 소계</td>
+                            <td id="discount-subtotal" class="text-right">0원</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. Payment Receipt -->
+        <section class="card" id="sec-payment">
+            <h2 class="section-title">&#128181; 지급영수증 (지급내역) <span class="badge">PAYMENT</span></h2>
+
+            <div class="form-grid" style="margin-bottom:14px;">
+                <div class="form-group">
+                    <label>지급일자</label>
+                    <input type="date" id="f-paymentDate" oninput="updatePaymentDate(this.value)">
+                </div>
+            </div>
+
+            <h3 class="subsection-title">개인별 지급 <small style="font-weight:400">(원천징수 3.3% 공제)</small></h3>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width:90px">성명</th>
+                            <th style="min-width:90px">직책</th>
+                            <th style="min-width:100px">지급방식</th>
+                            <th class="num" style="width:120px">기준금액 <small>(원)</small></th>
+                            <th class="num" style="width:90px">세부일수 <small>(일)</small></th>
+                            <th class="num" style="width:120px">지급액 <small>(원)</small></th>
+                            <th class="num" style="width:120px">원천징수세액 <small>(3.3%)</small></th>
+                            <th class="num" style="width:120px">실지급액 <small>(원)</small></th>
+                            <th style="width:36px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="payment-personnel-tbody"></tbody>
+                    <tfoot>
+                        <tr class="add-row">
+                            <td colspan="9">
+                                <button class="btn btn-add" onclick="addPaymentPersonnel()">+ 인원 추가</button>
+                            </td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td colspan="5" class="text-right" style="padding-right:12px">개인별 지급 소계</td>
+                            <td id="payment-personnel-gross-subtotal" class="text-right">0원</td>
+                            <td id="payment-personnel-tax-subtotal" class="text-right">0원</td>
+                            <td id="payment-personnel-net-subtotal" class="text-right">0원</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <h3 class="subsection-title" style="margin-top:18px;">렌탈업체 지급 <small style="font-weight:400">(부가세 10% 가산)</small></h3>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width:100px">업체명</th>
+                            <th style="min-width:140px">설명 <small>(선택)</small></th>
+                            <th class="num" style="width:130px">공급가액 <small>(원)</small></th>
+                            <th class="num" style="width:110px">부가세 <small>(10%)</small></th>
+                            <th class="num" style="width:130px">지급액(합계) <small>(원)</small></th>
+                            <th style="width:36px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="payment-rental-tbody"></tbody>
+                    <tfoot>
+                        <tr class="add-row">
+                            <td colspan="6">
+                                <button class="btn btn-add" onclick="addPaymentRental()">+ 업체 추가</button>
+                            </td>
+                        </tr>
+                        <tr class="subtotal-row">
+                            <td colspan="2" class="text-right" style="padding-right:12px">렌탈업체 지급 소계</td>
+                            <td id="payment-rental-supply-subtotal" class="text-right">0원</td>
+                            <td id="payment-rental-vat-subtotal" class="text-right">0원</td>
+                            <td id="payment-rental-total-subtotal" class="text-right">0원</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="summary-divider" style="margin:16px 0;"></div>
+            <div class="summary-item grand" style="justify-content:flex-end; gap:16px;">
+                <span class="summary-label">총 지급액</span>
+                <span class="summary-value" id="payment-grand-total" style="font-size:16px;">0원</span>
+            </div>
+
+            <button class="btn btn-primary btn-full" style="margin-top:14px;" onclick="showPaymentPreview()">&#128181; 지급영수증 미리보기 / PDF</button>
+        </section>
+
+    </main><!-- /form-main -->
+
+    <!-- Right: Sticky Summary Panel -->
+    <aside class="summary-panel">
+        <div class="summary-inner">
+            <h2 class="summary-title">&#128202; 합계 요약</h2>
+            <div class="summary-items">
+                <div class="summary-item">
+                    <span class="summary-label">인력 소계</span>
+                    <span class="summary-value" id="sum-personnel">0원</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">장비 소계</span>
+                    <span class="summary-value" id="sum-equipment">0원</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">부가사용료 소계</span>
+                    <span class="summary-value" id="sum-extra">0원</span>
+                </div>
+                <div class="summary-item discount-item">
+                    <span class="summary-label">할인금액</span>
+                    <span class="summary-value" id="sum-discount">0원</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-item supply">
+                    <span class="summary-label">공급가액</span>
+                    <span class="summary-value" id="sum-supply">0원</span>
+                </div>
+                <div class="summary-item">
+                    <label class="vat-label">
+                        <input type="checkbox" id="vat-toggle" checked onchange="updateVat(this.checked)">
+                        부가세 (10%)
+                    </label>
+                    <span class="summary-value" id="sum-vat">0원</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-item grand">
+                    <span class="summary-label">총 합계금액</span>
+                    <span class="summary-value" id="sum-total">0원</span>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="showPreview()">&#128196; 미리보기 / PDF 출력</button>
+        </div>
+    </aside>
+
+</div><!-- /app-layout -->
+
+<!-- ===== PDF Preview Modal ===== -->
+<div id="preview-modal" class="modal-overlay" style="display:none" onclick="handleModalClick(event)">
+    <div class="modal-container" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h2>견적서 미리보기</h2>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="pdf-download-btn" onclick="downloadPDF()">&#11015; PDF 다운로드</button>
+                <button class="btn btn-secondary" onclick="closePreview()">닫기</button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div id="pdf-content">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Payment Receipt Preview Modal ===== -->
+<div id="payment-preview-modal" class="modal-overlay" style="display:none" onclick="handlePaymentModalClick(event)">
+    <div class="modal-container" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h2>지급영수증 미리보기</h2>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="payment-pdf-download-btn" onclick="downloadPaymentPDF()">&#11015; PDF 다운로드</button>
+                <button class="btn btn-secondary" onclick="closePaymentPreview()">닫기</button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div id="payment-pdf-content">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Scripts ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+        integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA=="
+        crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+        integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=="
+        crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
